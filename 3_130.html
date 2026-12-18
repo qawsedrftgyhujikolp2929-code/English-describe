@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中3までに習う 英単語ルーレット（多品詞＋単一品詞多義・全130語版）</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #162033;
+      --card: #1e293b;
+      --card-hover: #253349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --noun: #60a5fa;
+      --noun-bg: rgba(96, 165, 250, 0.16);
+      --adj: #34d399;
+      --adj-bg: rgba(52, 211, 153, 0.16);
+      --verb: #fbbf24;
+      --verb-bg: rgba(251, 191, 36, 0.16);
+      --pos3: #c084fc;
+      --pos3-bg: rgba(192, 132, 252, 0.18);
+      --danger: #f43f5e;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .app {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .progress-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      max-width: 580px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .progress-value {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--noun), var(--adj), var(--verb));
+      transition: width 0.35s ease;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px;
+      width: fit-content;
+      margin: 0 auto 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 9px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .tab-btn:hover:not(.active) {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Roulette Layout */
+    .roulette-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 590px) minmax(290px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .roulette-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Filter Chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+
+    /* Wheel */
+    .wheel-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 12px;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid var(--danger);
+      z-index: 5;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+    }
+
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      border: 4px solid #334155;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      background: #0f172a;
+    }
+
+    /* Live Indicator */
+    .live-indicator {
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      text-align: center;
+      margin: 0 auto 12px;
+      max-width: 540px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.18);
+    }
+
+    .live-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .live-word {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      min-width: 120px;
+    }
+
+    .board-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .board-meta .highlight {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 0.94rem;
+      padding: 11px 22px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    .btn-indigo {
+      background: #4f46e5;
+      color: #fff;
+    }
+
+    .btn-indigo:hover:not(:disabled) {
+      background: #6366f1;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border);
+      color: #e2e8f0;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-mastered {
+      background: var(--adj);
+      color: #0f172a;
+      border-color: var(--adj);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+
+    .error-bar {
+      margin-top: 10px;
+      min-height: 1.25em;
+      text-align: center;
+      color: #fda4af;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Result Panel */
+    .result-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-label input {
+      accent-color: var(--adj);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .result-body {
+      min-height: 290px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 52px 16px;
+      color: var(--muted);
+    }
+
+    .empty-state .icon {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+    }
+
+    .empty-state h3 {
+      color: #e2e8f0;
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 0.88rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .word-card {
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .word-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .word-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .word-title {
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #fff;
+    }
+
+    .phonetic {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .pattern-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .pat-3pos   { color: var(--pos3); background: var(--pos3-bg); border-color: rgba(192, 132, 252, 0.45); }
+    .pat-nv     { color: var(--noun); background: var(--noun-bg); border-color: rgba(96, 165, 250, 0.45); }
+    .pat-na     { color: var(--adj);  background: var(--adj-bg);  border-color: rgba(52, 211, 153, 0.45); }
+    .pat-av     { color: var(--verb); background: var(--verb-bg); border-color: rgba(251, 191, 36, 0.45); }
+    .pat-n-poly { color: #38bdf8; background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); }
+    .pat-v-poly { color: #fb923c; background: rgba(251, 146, 60, 0.16); border-color: rgba(251, 146, 60, 0.45); }
+    .pat-a-poly { color: #2dd4bf; background: rgba(45, 212, 191, 0.16); border-color: rgba(45, 212, 191, 0.45); }
+
+    .quiz-hint {
+      font-size: 0.8rem;
+      color: var(--adj);
+      margin-bottom: 10px;
+    }
+
+    .meanings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .meaning-box {
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 12px;
+      padding: 13px 14px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .meaning-box.pos-noun { border-left-color: var(--noun); }
+    .meaning-box.pos-adj  { border-left-color: var(--adj); }
+    .meaning-box.pos-verb { border-left-color: var(--verb); }
+
+    .meaning-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .meaning-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pos-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #0f172a;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .pos-tag.noun { background: var(--noun); }
+    .pos-tag.adj  { background: var(--adj); }
+    .pos-tag.verb { background: var(--verb); }
+
+    .meaning-text {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .example-en {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      font-style: italic;
+      margin-bottom: 3px;
+    }
+
+    .example-ja {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .secret {
+      transition: filter 0.18s ease;
+    }
+
+    .secret.blurred {
+      filter: blur(7px);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .secret.blurred.revealed {
+      filter: blur(0);
+    }
+
+    .speak-ex-btn {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .speak-ex-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* History */
+    .history-wrap {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .history-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-height: 28px;
+    }
+
+    .history-tag {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.18s ease;
+    }
+
+    .history-tag:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .history-tag.mastered {
+      border-color: rgba(52, 211, 153, 0.55);
+      color: var(--adj);
+    }
+
+    /* List View */
+    .list-controls {
+      display: grid;
+      grid-template-columns: 1fr 190px 160px auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .list-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .list-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input, .select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+    }
+
+    .list-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .list-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+    }
+
+    .list-card:hover {
+      border-color: var(--accent);
+      background: var(--card-hover);
+      transform: translateY(-1px);
+    }
+
+    .list-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .list-card-word {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .list-card-phonetic {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .list-card-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .list-meanings {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .list-meaning-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>中3までに習う 英単語ルーレット（全130語版）</h1>
+      <p>学習指導要領レベル（中1〜中3）の多品詞語・単一品詞多義語を1つのルーレット盤に一括描画</p>
+      <div class="progress-card">
+        <div class="progress-top">
+          <span class="progress-label">全体の習得進捗（localStorage自動保存）</span>
+          <span id="progressValue" class="progress-value">0 / 130 語 (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="表示モード切り替え">
+      <button id="tabRoulette" class="tab-btn active" type="button">ルーレット</button>
+      <button id="tabList" class="tab-btn" type="button">全単語一覧</button>
+    </nav>
+
+    <main id="viewRoulette" class="roulette-grid">
+      <section class="panel">
+        <div id="patternChips" class="chip-group" role="group" aria-label="品詞パターン絞り込み"></div>
+
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas id="wheelCanvas" width="1000" height="1000"></canvas>
+        </div>
+
+        <div class="live-indicator" aria-live="polite">
+          <span class="live-label">通過中 / 停止中</span>
+          <span id="liveWord" class="live-word">—</span>
+        </div>
+
+        <div class="board-meta">
+          <span id="boardStatus" class="highlight">盤面: 130 / 130 語（全語表示）</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="onlyUnmasteredCheck" type="checkbox" style="accent-color:#38bdf8;cursor:pointer;">
+            <span>未習得のみ表示</span>
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button id="spinBtn" class="btn btn-primary" type="button">全語ルーレットを回す</button>
+          <button id="shuffleBtn" class="btn btn-secondary" type="button">並び順シャッフル</button>
+          <button id="unmasteredBoardBtn" class="btn btn-indigo" type="button">未習得のみセット</button>
+          <button id="speakBtn" class="btn btn-outline" type="button" disabled>発音を聞く</button>
+        </div>
+
+        <div id="errorBar" class="error-bar" role="alert"></div>
+      </section>
+
+      <section class="panel" aria-live="polite">
+        <div class="result-toolbar">
+          <label class="switch-label">
+            <input id="quizToggle" type="checkbox">
+            <span>暗記テスト（意味隠しモード）</span>
+          </label>
+          <button id="masterToggleBtn" class="btn btn-outline btn-sm" type="button" disabled>☆ 覚えた！</button>
+        </div>
+
+        <div id="resultBody" class="result-body">
+          <div class="empty-state">
+            <div class="icon" aria-hidden="true">🎯</div>
+            <h3>「全語ルーレットを回す」を押してスタート！</h3>
+            <p>
+              上部のフィルターチップで品詞パターンを絞り込んだり、<br>
+              「全単語一覧」タブから検索してここに詳細を表示することもできます。
+            </p>
+          </div>
+        </div>
+
+        <div class="history-wrap">
+          <div class="history-head">
+            <span>出題履歴（クリックで再表示）</span>
+            <span id="historyCount">0 / 10</span>
+          </div>
+          <div id="historyTags" class="history-tags">
+            <span style="font-size:0.78rem;color:#64748b;">まだ履歴はありません</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section id="viewList" class="panel hidden">
+      <div class="list-controls">
+        <input id="searchInput" class="input" type="search" placeholder="英単語・意味・品詞でリアルタイム検索...">
+        <select id="listPatternSelect" class="select" aria-label="品詞パターン">
+          <option value="all">すべて (130)</option>
+          <option value="3品詞">3品詞 (10)</option>
+          <option value="名+動">名＋動 (45)</option>
+          <option value="形+動">形＋動 (12)</option>
+          <option value="名+形">名＋形 (13)</option>
+          <option value="名のみ(多義)">名のみ(多義) (20)</option>
+          <option value="動のみ(多義)">動のみ(多義) (15)</option>
+          <option value="形のみ(多義)">形のみ(多義) (15)</option>
+        </select>
+        <select id="listMasterSelect" class="select" aria-label="習得状態">
+          <option value="all">すべて表示</option>
+          <option value="unmastered">未習得のみ</option>
+          <option value="mastered">習得済みのみ</option>
+        </select>
+        <button id="setUnmasteredBtn" class="btn btn-indigo" type="button">未習得のみ盤面にセット</button>
+      </div>
+
+      <div class="list-meta">
+        <span id="listCountText">表示件数: 130 / 130 語</span>
+        <span>※ カードをクリックするとルーレット画面の結果パネルに詳細を表示します</span>
+      </div>
+
+      <div id="wordGrid" class="word-grid"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (() => {
+      // 全130語データ（省略なし）
+      const WORDS = [
+        // 1. 3品詞（名＋形＋動）: 10語
+        { word: "present", phonetic: "/ˈprez.ənt/ (動: /prɪˈzent/)", category: "3品詞", meanings: [
+          { pos: "名詞", meaning: "贈り物、現在", example: "I got a nice present from my friend.", translation: "友達から素敵な贈り物をもらった。" },
+          { pos: "形容詞", meaning: "出席している、現在の", example: "Everyone was present at the meeting.", translation: "全員が会議に出席していた。" },
+          { pos: "動詞", meaning: "発表する、贈る", example: "We will present our idea tomorrow.", translation: "明日、私たちのアイデアを発表します。" }
+        ]},
+        { word: "light", phonetic: "/laɪt/", category: "3品詞", meanings: [
+          { pos: "名詞", meaning: "光、明かり、電灯", example: "Please turn on the light.", translation: "電気をつけてください。" },
+          { pos: "形容詞", meaning: "軽い、（色が）淡い", example: "This bag is very light.", translation: "このかばんはとても軽い。" },
+          { pos: "動詞", meaning: "火をつける、照らす", example: "He lit a candle in the dark.", translation: "彼は暗闇でろうそくに火をつけた。" }
+        ]},
+        { word: "close", phonetic: "/kloʊz/ (形: /kloʊs/)", category: "3品詞", meanings: [
+          { pos: "動詞", meaning: "閉じる、閉める", example: "Could you close the window?", translation: "窓を閉めてもらえますか？" },
+          { pos: "形容詞", meaning: "近い、親しい", example: "She is my close friend.", translation: "彼女は私の親しい友達です。" },
+          { pos: "名詞", meaning: "終わり", example: "The game came to a close.", translation: "試合は終わりを迎えた。" }
+        ]},
+        { word: "last", phonetic: "/læst/", category: "3品詞", meanings: [
+          { pos: "形容詞", meaning: "最後の、この前の", example: "I saw a movie last night.", translation: "昨夜、映画を見た。" },
+          { pos: "動詞", meaning: "続く、長持ちする", example: "The rain lasted all day.", translation: "雨は一日中続いた。" },
+          { pos: "名詞", meaning: "最後", example: "He was the last to arrive.", translation: "彼は最後に到着した。" }
+        ]},
+        { word: "round", phonetic: "/raʊnd/", category: "3品詞", meanings: [
+          { pos: "形容詞", meaning: "丸い", example: "The earth is round.", translation: "地球は丸い。" },
+          { pos: "名詞", meaning: "1回、1試合（ラウンド）", example: "We played another round.", translation: "もう1試合プレイした。" },
+          { pos: "動詞", meaning: "回る、曲がる", example: "The bus rounded the corner.", translation: "バスは角を曲がった。" }
+        ]},
+        { word: "sound", phonetic: "/saʊnd/", category: "3品詞", meanings: [
+          { pos: "名詞", meaning: "音、響き", example: "I heard a strange sound.", translation: "変な音を聞いた。" },
+          { pos: "形容詞", meaning: "健全な、ぐっすりした", example: "He gave me sound advice.", translation: "彼は確かな助言をくれた。" },
+          { pos: "動詞", meaning: "〜に聞こえる", example: "That idea sounds great!", translation: "そのアイデアは素晴らしく聞こえる！" }
+        ]},
+        { word: "fast", phonetic: "/fæst/", category: "3品詞", meanings: [
+          { pos: "形容詞", meaning: "速い", example: "He is a fast runner.", translation: "彼は足の速いランナーだ。" },
+          { pos: "動詞", meaning: "断食する", example: "Some people fast for health.", translation: "健康のために断食する人もいる。" },
+          { pos: "名詞", meaning: "断食", example: "Breakfast breaks the fast.", translation: "朝食は断食を破るという意味だ。" }
+        ]},
+        { word: "fit", phonetic: "/fɪt/", category: "3品詞", meanings: [
+          { pos: "動詞", meaning: "合う、ぴったりだ", example: "This jacket fits you well.", translation: "このジャケットはよく似合っている。" },
+          { pos: "形容詞", meaning: "健康な、適した", example: "He runs to keep fit.", translation: "彼は健康を保つために走る。" },
+          { pos: "名詞", meaning: "サイズ感、適合", example: "These shoes are a good fit.", translation: "この靴はぴったり合う。" }
+        ]},
+        { word: "back", phonetic: "/bæk/", category: "3品詞", meanings: [
+          { pos: "名詞", meaning: "背中、後ろ、裏", example: "My back hurts today.", translation: "今日は背中が痛い。" },
+          { pos: "形容詞", meaning: "後ろの、裏の", example: "Use the back door, please.", translation: "裏口を使ってください。" },
+          { pos: "動詞", meaning: "応援する、後退させる", example: "My family backs my dream.", translation: "家族は私の夢を応援してくれる。" }
+        ]},
+        { word: "right", phonetic: "/raɪt/", category: "3品詞", meanings: [
+          { pos: "形容詞", meaning: "正しい、右の", example: "Your answer is right.", translation: "あなたの答えは正しい。" },
+          { pos: "名詞", meaning: "権利、右側", example: "Turn to your right.", translation: "右側に曲がりなさい。" },
+          { pos: "動詞", meaning: "正す、元に戻す", example: "They tried to right the boat.", translation: "彼らはボートを立て直そうとした。" }
+        ]},
+
+        // 2. 名＋動（2品詞）: 45語
+        { word: "face", phonetic: "/feɪs/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "顔", example: "Wash your face every morning.", translation: "毎朝顔を洗いなさい。" },
+          { pos: "動詞", meaning: "〜に向く、直面する", example: "We must face this problem.", translation: "この問題に向き合わなければならない。" }
+        ]},
+        { word: "hand", phonetic: "/hænd/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "手、（時計の）針", example: "Raise your hand if you know.", translation: "わかったら手を挙げてください。" },
+          { pos: "動詞", meaning: "手渡す", example: "Please hand me that book.", translation: "その本を手渡してください。" }
+        ]},
+        { word: "head", phonetic: "/hed/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "頭、先頭", example: "Put a hat on your head.", translation: "頭に帽子をかぶりなさい。" },
+          { pos: "動詞", meaning: "〜へ向かう", example: "We are heading to the station.", translation: "私たちは駅へ向かっている。" }
+        ]},
+        { word: "park", phonetic: "/pɑːrk/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "公園", example: "Children are playing in the park.", translation: "子どもたちが公園で遊んでいる。" },
+          { pos: "動詞", meaning: "駐車する", example: "You can park your bike here.", translation: "ここに自転車を停められます。" }
+        ]},
+        { word: "train", phonetic: "/treɪn/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "電車、列車", example: "The train arrives at eight.", translation: "電車は8時に到着する。" },
+          { pos: "動詞", meaning: "訓練する、鍛える", example: "She trains every day.", translation: "彼女は毎日鍛えている。" }
+        ]},
+        { word: "watch", phonetic: "/wɑːtʃ/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "腕時計", example: "My watch is new.", translation: "私の腕時計は新しい。" },
+          { pos: "動詞", meaning: "見る、見守る", example: "I like to watch soccer games.", translation: "サッカーの試合を見るのが好きだ。" }
+        ]},
+        { word: "water", phonetic: "/ˈwɔː.tər/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "水", example: "Drink enough water every day.", translation: "毎日十分な水を飲みなさい。" },
+          { pos: "動詞", meaning: "水をやる", example: "I water the flowers every morning.", translation: "毎朝花に水をやっている。" }
+        ]},
+        { word: "plant", phonetic: "/plænt/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "植物、工場", example: "This plant needs sunlight.", translation: "この植物には日光が必要だ。" },
+          { pos: "動詞", meaning: "植える", example: "We planted trees in the garden.", translation: "庭に木を植えた。" }
+        ]},
+        { word: "point", phonetic: "/pɔɪnt/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "点、得点、要点", example: "Our team got ten points.", translation: "私たちのチームは10点取った。" },
+          { pos: "動詞", meaning: "指さす", example: "He pointed at the map.", translation: "彼は地図を指さした。" }
+        ]},
+        { word: "post", phonetic: "/poʊst/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "郵便、投稿", example: "Did you read my new post?", translation: "私の新しい投稿を読みましたか？" },
+          { pos: "動詞", meaning: "郵送する、投稿する", example: "She posted a photo online.", translation: "彼女はネットに写真を投稿した。" }
+        ]},
+        { word: "ring", phonetic: "/rɪŋ/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "指輪、輪", example: "She wears a silver ring.", translation: "彼女は銀の指輪をしている。" },
+          { pos: "動詞", meaning: "鳴る、鳴らす", example: "The school bell is ringing.", translation: "学校のチャイムが鳴っている。" }
+        ]},
+        { word: "rock", phonetic: "/rɑːk/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "岩、ロック音楽", example: "We sat on a big rock.", translation: "大きな岩に座った。" },
+          { pos: "動詞", meaning: "揺らす、揺れる", example: "The boat rocked on the waves.", translation: "ボートは波で揺れた。" }
+        ]},
+        { word: "sign", phonetic: "/saɪn/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "看板、標識、合図", example: "Look at that road sign.", translation: "あの道路標識を見なさい。" },
+          { pos: "動詞", meaning: "署名する", example: "Please sign your name here.", translation: "ここに署名してください。" }
+        ]},
+        { word: "mind", phonetic: "/maɪnd/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "心、考え", example: "She changed her mind.", translation: "彼女は気を変えた。" },
+          { pos: "動詞", meaning: "気にする、嫌がる", example: "Do you mind opening the door?", translation: "ドアを開けていただけますか？" }
+        ]},
+        { word: "land", phonetic: "/lænd/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "陸、土地、国", example: "We finally saw land.", translation: "ついに陸が見えた。" },
+          { pos: "動詞", meaning: "着陸する、上陸する", example: "The plane landed safely.", translation: "飛行機は無事に着陸した。" }
+        ]},
+        { word: "run", phonetic: "/rʌn/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "走る、経営する", example: "He runs every morning.", translation: "彼は毎朝走る。" },
+          { pos: "名詞", meaning: "ランニング、得点", example: "I went for a morning run.", translation: "朝のランニングに行った。" }
+        ]},
+        { word: "stay", phonetic: "/steɪ/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "滞在する、〜のままでいる", example: "We stayed at a nice hotel.", translation: "素敵なホテルに滞在した。" },
+          { pos: "名詞", meaning: "滞在", example: "Enjoy your stay in Japan!", translation: "日本での滞在を楽しんでください！" }
+        ]},
+        { word: "suit", phonetic: "/suːt/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "スーツ（洋服）", example: "He bought a black suit.", translation: "彼は黒いスーツを買った。" },
+          { pos: "動詞", meaning: "似合う、適している", example: "That blue shirt suits you.", translation: "その青いシャツはあなたに似合う。" }
+        ]},
+        { word: "time", phonetic: "/taɪm/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "時間、回数", example: "I had a great time today.", translation: "今日は楽しい時間を過ごした。" },
+          { pos: "動詞", meaning: "時間を計る", example: "The coach timed her run.", translation: "コーチは彼女のタイムを計った。" }
+        ]},
+        { word: "turn", phonetic: "/tɜːrn/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "曲がる、回す、変わる", example: "Turn left at the corner.", translation: "角を左に曲がりなさい。" },
+          { pos: "名詞", meaning: "順番、回転", example: "It is your turn now.", translation: "今はあなたの順番です。" }
+        ]},
+        { word: "wave", phonetic: "/weɪv/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "波", example: "The waves are high today.", translation: "今日は波が高い。" },
+          { pos: "動詞", meaning: "（手を）振る", example: "She waved goodbye to us.", translation: "彼女は手を振って別れを告げた。" }
+        ]},
+        { word: "use", phonetic: "/juːz/ (名: /juːs/)", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "使う", example: "Can I use your pencil?", translation: "鉛筆を使ってもいいですか？" },
+          { pos: "名詞", meaning: "使用、使い道", example: "This tool has many uses.", translation: "この道具には多くの使い道がある。" }
+        ]},
+        { word: "note", phonetic: "/noʊt/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "メモ、音符", example: "Take notes in class.", translation: "授業中にメモを取りなさい。" },
+          { pos: "動詞", meaning: "書き留める、気づく", example: "Please note the date.", translation: "日付を書き留めてください。" }
+        ]},
+        { word: "fall", phonetic: "/fɔːl/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "落ちる、倒れる", example: "Leaves fall in autumn.", translation: "秋に葉が落ちる。" },
+          { pos: "名詞", meaning: "秋、滝", example: "I like the cool air of fall.", translation: "秋の涼しい空気が好きだ。" }
+        ]},
+        { word: "break", phonetic: "/breɪk/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "壊す、破る", example: "Don't break that cup.", translation: "そのカップを壊さないで。" },
+          { pos: "名詞", meaning: "休憩", example: "Let's take a short break.", translation: "少し休憩しよう。" }
+        ]},
+        { word: "dance", phonetic: "/dæns/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "踊る", example: "They danced to the music.", translation: "音楽に合わせて踊った。" },
+          { pos: "名詞", meaning: "踊り、ダンス", example: "We learned a new dance.", translation: "新しいダンスを習った。" }
+        ]},
+        { word: "dream", phonetic: "/driːm/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "夢、目標", example: "My dream is to be a teacher.", translation: "私の夢は先生になることだ。" },
+          { pos: "動詞", meaning: "夢を見る", example: "I dreamed about flying.", translation: "空を飛ぶ夢を見た。" }
+        ]},
+        { word: "drink", phonetic: "/drɪŋk/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "飲む", example: "I drink milk every morning.", translation: "毎朝牛乳を飲む。" },
+          { pos: "名詞", meaning: "飲み物", example: "Would you like a drink?", translation: "飲み物はいかがですか？" }
+        ]},
+        { word: "drive", phonetic: "/draɪv/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "運転する", example: "My father drives to work.", translation: "父は車で通勤する。" },
+          { pos: "名詞", meaning: "ドライブ", example: "We went for a drive.", translation: "ドライブに出かけた。" }
+        ]},
+        { word: "end", phonetic: "/end/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "終わり、端", example: "This is the end of the story.", translation: "これが物語の終わりだ。" },
+          { pos: "動詞", meaning: "終わる、終える", example: "Class ended at three.", translation: "授業は3時に終わった。" }
+        ]},
+        { word: "fish", phonetic: "/fɪʃ/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "魚", example: "Many fish live in this river.", translation: "この川には多くの魚がいる。" },
+          { pos: "動詞", meaning: "魚を釣る", example: "We fished by the lake.", translation: "湖のそばで釣りをした。" }
+        ]},
+        { word: "fight", phonetic: "/faɪt/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "戦う、けんかする", example: "They fought for peace.", translation: "彼らは平和のために戦った。" },
+          { pos: "名詞", meaning: "戦い、けんか", example: "They had a small fight.", translation: "彼らは小さなけんかをした。" }
+        ]},
+        { word: "fly", phonetic: "/flaɪ/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "飛ぶ", example: "Birds fly south in winter.", translation: "鳥は冬に南へ飛ぶ。" },
+          { pos: "名詞", meaning: "ハエ", example: "There is a fly on the window.", translation: "窓にハエがいる。" }
+        ]},
+        { word: "help", phonetic: "/help/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "手伝う、助ける", example: "Thank you for helping me.", translation: "手伝ってくれてありがとう。" },
+          { pos: "名詞", meaning: "助け、援助", example: "I need your help now.", translation: "今、あなたの助けが必要だ。" }
+        ]},
+        { word: "hope", phonetic: "/hoʊp/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "望む、期待する", example: "I hope it is sunny tomorrow.", translation: "明日は晴れるといいと思う。" },
+          { pos: "名詞", meaning: "希望", example: "Never lose hope.", translation: "決して希望を失うな。" }
+        ]},
+        { word: "joke", phonetic: "/dʒoʊk/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "冗談", example: "He told a funny joke.", translation: "彼は面白い冗談を言った。" },
+          { pos: "動詞", meaning: "冗談を言う", example: "Don't joke about that.", translation: "そのことで冗談を言わないで。" }
+        ]},
+        { word: "jump", phonetic: "/dʒʌmp/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "跳ぶ", example: "The cat jumped onto the desk.", translation: "猫が机に飛び乗った。" },
+          { pos: "名詞", meaning: "ジャンプ", example: "That was a great jump!", translation: "すごいジャンプだった！" }
+        ]},
+        { word: "kick", phonetic: "/kɪk/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "蹴る", example: "He kicked the ball hard.", translation: "彼はボールを強く蹴った。" },
+          { pos: "名詞", meaning: "キック、蹴り", example: "She made a good kick.", translation: "彼女は良いキックをした。" }
+        ]},
+        { word: "laugh", phonetic: "/læf/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "笑う", example: "Everyone laughed at the story.", translation: "みんなその話に笑った。" },
+          { pos: "名詞", meaning: "笑い声", example: "She gave a bright laugh.", translation: "彼女は明るい笑い声を上げた。" }
+        ]},
+        { word: "love", phonetic: "/lʌv/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "愛する、大好きだ", example: "I love playing baseball.", translation: "野球をするのが大好きだ。" },
+          { pos: "名詞", meaning: "愛、愛情", example: "This story is about love.", translation: "これは愛についての物語だ。" }
+        ]},
+        { word: "name", phonetic: "/neɪm/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "名前", example: "My name is Ken.", translation: "私の名前はケンです。" },
+          { pos: "動詞", meaning: "名づける", example: "We named the dog Pochi.", translation: "その犬をポチと名づけた。" }
+        ]},
+        { word: "need", phonetic: "/niːd/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "必要とする", example: "I need a new notebook.", translation: "新しいノートが必要だ。" },
+          { pos: "名詞", meaning: "必要、需要", example: "There is no need to hurry.", translation: "急ぐ必要はありません。" }
+        ]},
+        { word: "order", phonetic: "/ˈɔːr.dər/", category: "名+動", meanings: [
+          { pos: "名詞", meaning: "注文、順序、命令", example: "Put them in order.", translation: "それらを順番に並べなさい。" },
+          { pos: "動詞", meaning: "注文する、命じる", example: "We ordered pizza for dinner.", translation: "夕食にピザを注文した。" }
+        ]},
+        { word: "paint", phonetic: "/peɪnt/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "描く、塗る", example: "She painted a pretty flower.", translation: "彼女はきれいな花を描いた。" },
+          { pos: "名詞", meaning: "絵の具、ペンキ", example: "Watch out for the wet paint.", translation: "ペンキ塗り立てに注意。" }
+        ]},
+        { word: "pass", phonetic: "/pæs/", category: "名+動", meanings: [
+          { pos: "動詞", meaning: "渡す、通り過ぎる、合格する", example: "Pass me the salt, please.", translation: "塩を取ってください。" },
+          { pos: "名詞", meaning: "定期券、パス、合格", example: "I showed my bus pass.", translation: "バスの定期券を見せた。" }
+        ]},
+
+        // 3. 形＋動（2品詞）: 12語
+        { word: "clean", phonetic: "/kliːn/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "清潔な、きれいな", example: "Keep your room clean.", translation: "部屋をきれいにしておきなさい。" },
+          { pos: "動詞", meaning: "掃除する", example: "We cleaned the classroom.", translation: "教室を掃除した。" }
+        ]},
+        { word: "clear", phonetic: "/klɪr/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "晴れた、分かりやすい", example: "The sky is clear today.", translation: "今日は空が晴れている。" },
+          { pos: "動詞", meaning: "片づける", example: "Please clear the table.", translation: "テーブルを片づけてください。" }
+        ]},
+        { word: "dry", phonetic: "/draɪ/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "乾いた、乾燥した", example: "The air is dry in winter.", translation: "冬は空気が乾燥している。" },
+          { pos: "動詞", meaning: "乾かす、拭く", example: "Dry your hands with a towel.", translation: "タオルで手を拭きなさい。" }
+        ]},
+        { word: "empty", phonetic: "/ˈemp.ti/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "空の", example: "This box is empty.", translation: "この箱は空だ。" },
+          { pos: "動詞", meaning: "空にする", example: "He emptied the trash bin.", translation: "彼はゴミ箱を空にした。" }
+        ]},
+        { word: "open", phonetic: "/ˈoʊ.pən/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "開いている", example: "The shop is open now.", translation: "その店は今開いている。" },
+          { pos: "動詞", meaning: "開ける、始める", example: "Open your textbook.", translation: "教科書を開けなさい。" }
+        ]},
+        { word: "warm", phonetic: "/wɔːrm/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "暖かい、親切な", example: "It is warm today.", translation: "今日は暖かい。" },
+          { pos: "動詞", meaning: "温める", example: "Warm the soup before eating.", translation: "食べる前にスープを温めなさい。" }
+        ]},
+        { word: "cool", phonetic: "/kuːl/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "涼しい、かっこいい", example: "The breeze feels cool.", translation: "風が涼しく感じる。" },
+          { pos: "動詞", meaning: "冷やす、冷める", example: "Let the tea cool down.", translation: "お茶を少し冷ましなさい。" }
+        ]},
+        { word: "slow", phonetic: "/sloʊ/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "遅い", example: "The bus was slow today.", translation: "今日のバスは遅かった。" },
+          { pos: "動詞", meaning: "速度を落とす", example: "Slow down near the school.", translation: "学校の近くでは速度を落としなさい。" }
+        ]},
+        { word: "free", phonetic: "/friː/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "無料の、暇な、自由な", example: "Are you free this Sunday?", translation: "今度の日曜日は暇ですか？" },
+          { pos: "動詞", meaning: "解放する、自由にする", example: "They freed the injured bird.", translation: "けがをした鳥を放してやった。" }
+        ]},
+        { word: "wet", phonetic: "/wet/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "濡れた", example: "My shoes are wet from rain.", translation: "雨で靴が濡れている。" },
+          { pos: "動詞", meaning: "濡らす", example: "Don't wet your clothes.", translation: "服を濡らさないで。" }
+        ]},
+        { word: "calm", phonetic: "/kɑːm/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "落ち着いた、穏やかな", example: "The sea is very calm.", translation: "海はとても穏やかだ。" },
+          { pos: "動詞", meaning: "落ち着かせる", example: "Please calm down.", translation: "落ち着いてください。" }
+        ]},
+        { word: "own", phonetic: "/oʊn/", category: "形+動", meanings: [
+          { pos: "形容詞", meaning: "自分自身の", example: "I have my own room.", translation: "自分の部屋を持っている。" },
+          { pos: "動詞", meaning: "所有している", example: "She owns two bicycles.", translation: "彼女は自転車を2台持っている。" }
+        ]},
+
+        // 4. 名＋形（2品詞）: 13語
+        { word: "cold", phonetic: "/koʊld/", category: "名+形", meanings: [
+          { pos: "形容詞", meaning: "寒い、冷たい", example: "It is very cold outside.", translation: "外はとても寒い。" },
+          { pos: "名詞", meaning: "風邪、寒さ", example: "I caught a cold yesterday.", translation: "昨日、風邪をひいた。" }
+        ]},
+        { word: "dark", phonetic: "/dɑːrk/", category: "名+形", meanings: [
+          { pos: "形容詞", meaning: "暗い、（色が）濃い", example: "It gets dark early.", translation: "暗くなるのが早い。" },
+          { pos: "名詞", meaning: "暗闇", example: "Don't walk in the dark.", translation: "暗闇を歩いてはいけない。" }
+        ]},
+        { word: "deep", phonetic: "/diːp/", category: "名+形", meanings: [
+          { pos: "形容詞", meaning: "深い", example: "This lake is very deep.", translation: "この湖はとても深い。" },
+          { pos: "名詞", meaning: "深み、深い場所", example: "Many fish live in the deep.", translation: "多くの魚が深い所に住んでいる。" }
+        ]},
+        { word: "fat", phonetic: "/fæt/", category: "名+形", meanings: [
+          { pos: "形容詞", meaning: "太った", example: "That cat is getting fat.", translation: "あの猫は太ってきた。" },
+          { pos: "名詞", meaning: "脂肪、脂身", example: "Cut down on fat.", translation: "脂肪分を減らしなさい。" }
+        ]},
+        { word: "gold", phonetic: "/ɡoʊld/", category: "名+形", meanings: [
+          { pos: "名詞", meaning: "金（金属）", example: "This ring is made of gold.", translation: "この指輪は金でできている。" },
+          { pos: "形容詞", meaning: "金色の", example: "She won a gold medal.", translation: "彼女は金メダルを獲得した。" }
+        ]},
+        { word: "kind", phonetic: "/kaɪnd/", category: "名+形", meanings: [
+          { pos: "形容詞", meaning: "親切な、優しい", example: "You are very kind to me.", translation: "あなたは私にとても親切だ。" },
+          { pos: "名詞", meaning: "種類", example: "What kind of music do you like?", translation: "どんな種類の音楽が好きですか？" }
+        ]},
+        { word: "orange", phonetic: "/ˈɔːr.ɪndʒ/", category: "名+形", meanings: [
+          { pos: "名詞", meaning: "オレンジ（果物）", example: "I ate a sweet orange.", translation: "甘いオレンジを食べた。" },
+          { pos: "形容詞", meaning: "オレンジ色の", example: "She has an orange cap.", translation: "彼女はオレンジ色の帽子を持っている。" }
+        ]},
+        { word: "safe", phonetic: "/seɪf/", category: "名+形", meanings: [
+          { pos: "形容詞", meaning: "安全な", example: "This town is very safe.", translation: "この町はとても安全だ。" },
+          { pos: "名詞", meaning: "金庫", example: "Put the money in the safe.", translation: "お金を金庫に入れなさい。" }
+        ]},
+        { word: "sweet", phonetic: "/swiːt/", category: "名+形", meanings: [
+          { pos: "形容詞", meaning: "甘い、愛らしい", example: "This cake is very sweet.", translation: "このケーキはとても甘い。" },
+          { pos: "名詞", meaning: "お菓子", example: "I like making sweets.", translation: "お菓子を作るのが好きだ。" }
+        ]},
+        { word: "top", phonetic: "/tɑːp/", category: "名+形", meanings: [
+          { pos: "名詞", meaning: "頂上、一番上", example: "We reached the top.", translation: "頂上に着いた。" },
+          { pos: "形容詞", meaning: "一番上の、最高の", example: "She is a top runner.", translation: "彼女はトップランナーだ。" }
+        ]},
+        { word: "left", phonetic: "/left/", category: "名+形", meanings: [
+          { pos: "形容詞", meaning: "左の", example: "Raise your left hand.", translation: "左手を挙げなさい。" },
+          { pos: "名詞", meaning: "左側", example: "The park is on your left.", translation: "公園はあなたの左側にあります。" }
+        ]},
+        { word: "fun", phonetic: "/fʌn/", category: "名+形", meanings: [
+          { pos: "名詞", meaning: "楽しみ、おもしろさ", example: "Have fun at the party!", translation: "パーティーを楽しんで！" },
+          { pos: "形容詞", meaning: "楽しい、おもしろい", example: "English is a fun subject.", translation: "英語は楽しい教科だ。" }
+        ]},
+        { word: "future", phonetic: "/ˈfjuː.tʃər/", category: "名+形", meanings: [
+          { pos: "名詞", meaning: "未来、将来", example: "Think about your future.", translation: "自分の将来について考えなさい。" },
+          { pos: "形容詞", meaning: "将来の、未来の", example: "She is a future doctor.", translation: "彼女は未来の医者だ。" }
+        ]},
+
+        // 5. 名のみ（多義）: 20語
+        { word: "capital", phonetic: "/ˈkæp.ə.təl/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "首都", example: "Tokyo is the capital of Japan.", translation: "東京は日本の首都です。" },
+          { pos: "名詞", meaning: "大文字", example: "Start a sentence with a capital.", translation: "文は大文字で始めなさい。" }
+        ]},
+        { word: "spring", phonetic: "/sprɪŋ/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "春（季節）", example: "Cherry blossoms bloom in spring.", translation: "春に桜が咲く。" },
+          { pos: "名詞", meaning: "泉、温泉（hot spring）", example: "We visited a hot spring.", translation: "私たちは温泉を訪れた。" },
+          { pos: "名詞", meaning: "ばね", example: "There is a spring inside.", translation: "中にばねがある。" }
+        ]},
+        { word: "party", phonetic: "/ˈpɑːr.ti/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "パーティー、集まり", example: "We had a birthday party.", translation: "誕生日パーティーを開いた。" },
+          { pos: "名詞", meaning: "グループ、政党", example: "A party of tourists arrived.", translation: "観光客の一行が到着した。" }
+        ]},
+        { word: "table", phonetic: "/ˈteɪ.bəl/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "テーブル、机", example: "Put the cup on the table.", translation: "カップをテーブルに置きなさい。" },
+          { pos: "名詞", meaning: "表（データ）", example: "Look at the table on page five.", translation: "5ページの表を見なさい。" }
+        ]},
+        { word: "bank", phonetic: "/bæŋk/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "銀行", example: "My mother works at a bank.", translation: "母は銀行で働いている。" },
+          { pos: "名詞", meaning: "土手、岸", example: "We sat on the river bank.", translation: "川の土手に座った。" }
+        ]},
+        { word: "letter", phonetic: "/ˈlet.ər/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "手紙", example: "I wrote a letter to Ken.", translation: "ケンに手紙を書いた。" },
+          { pos: "名詞", meaning: "文字（アルファベット）", example: "How many letters are there?", translation: "何文字ありますか？" }
+        ]},
+        { word: "mouse", phonetic: "/maʊs/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "ネズミ", example: "A small mouse ran away.", translation: "小さなネズミが逃げた。" },
+          { pos: "名詞", meaning: "（パソコンの）マウス", example: "Click the left button on the mouse.", translation: "マウスの左ボタンをクリックしなさい。" }
+        ]},
+        { word: "glass", phonetic: "/ɡlæs/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "コップ、グラス", example: "A glass of water, please.", translation: "水を1杯ください。" },
+          { pos: "名詞", meaning: "ガラス（素材）", example: "Be careful of broken glass.", translation: "割れたガラスに気をつけて。" }
+        ]},
+        { word: "season", phonetic: "/ˈsiː.zən/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "季節（春夏秋冬）", example: "Fall is my favorite season.", translation: "秋が一番好きな季節だ。" },
+          { pos: "名詞", meaning: "（スポーツの）シーズン", example: "The baseball season started.", translation: "野球のシーズンが始まった。" }
+        ]},
+        { word: "star", phonetic: "/stɑːr/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "星", example: "Many stars shine in the sky.", translation: "空にたくさんの星が輝いている。" },
+          { pos: "名詞", meaning: "人気者、スター選手", example: "She is a movie star.", translation: "彼女は映画スターだ。" }
+        ]},
+        { word: "character", phonetic: "/ˈker.ək.tər/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "登場人物、キャラクター", example: "He is my favorite character.", translation: "彼は私の一番好きなキャラクターだ。" },
+          { pos: "名詞", meaning: "性格、文字", example: "She has a strong character.", translation: "彼女は芯の強い性格だ。" }
+        ]},
+        { word: "degree", phonetic: "/dɪˈɡriː/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "（温度・角度の）度", example: "It is 30 degrees today.", translation: "今日は30度ある。" },
+          { pos: "名詞", meaning: "程度、学位", example: "She got a degree in science.", translation: "彼女は科学の学位を取った。" }
+        ]},
+        { word: "class", phonetic: "/klæs/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "授業", example: "We have English class now.", translation: "今、英語の授業がある。" },
+          { pos: "名詞", meaning: "学級、クラス", example: "There are 30 students in my class.", translation: "私のクラスは30人です。" }
+        ]},
+        { word: "room", phonetic: "/ruːm/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "部屋", example: "Clean your room today.", translation: "今日、部屋を掃除しなさい。" },
+          { pos: "名詞", meaning: "空間、余地", example: "There is no room in the bag.", translation: "かばんの中にすき間がない。" }
+        ]},
+        { word: "foot", phonetic: "/fʊt/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "足（くるぶしから下）", example: "I hurt my left foot.", translation: "左足をけがした。" },
+          { pos: "名詞", meaning: "ふもと、長さの単位（フィート）", example: "We stood at the foot of the hill.", translation: "丘のふもとに立った。" }
+        ]},
+        { word: "line", phonetic: "/laɪn/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "線", example: "Draw a straight line.", translation: "まっすぐな線を引きなさい。" },
+          { pos: "名詞", meaning: "行列、列", example: "Please wait in line.", translation: "列に並んで待ってください。" }
+        ]},
+        { word: "key", phonetic: "/kiː/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "鍵", example: "I lost my bike key.", translation: "自転車の鍵をなくした。" },
+          { pos: "名詞", meaning: "解答、手がかり", example: "Check the answer key.", translation: "解答を確認しなさい。" }
+        ]},
+        { word: "paper", phonetic: "/ˈpeɪ.pər/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "紙", example: "Give me a sheet of paper.", translation: "紙を1枚ください。" },
+          { pos: "名詞", meaning: "新聞、レポート", example: "My dad reads the paper.", translation: "父は新聞を読む。" }
+        ]},
+        { word: "board", phonetic: "/bɔːrd/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "板、黒板", example: "Look at the board, please.", translation: "黒板を見てください。" },
+          { pos: "名詞", meaning: "委員会、役員会", example: "The school board met yesterday.", translation: "昨日、教育委員会が開かれた。" }
+        ]},
+        { word: "club", phonetic: "/klʌb/", category: "名のみ(多義)", meanings: [
+          { pos: "名詞", meaning: "部活動、クラブ", example: "I belong to the tennis club.", translation: "テニス部に所属している。" },
+          { pos: "名詞", meaning: "（ゴルフの）クラブ、こん棒", example: "He bought a new golf club.", translation: "彼は新しいゴルフクラブを買った。" }
+        ]},
+
+        // 6. 動のみ（多義）: 15語
+        { word: "take", phonetic: "/teɪk/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "持って行く、取る", example: "Take an umbrella with you.", translation: "傘を持って行きなさい。" },
+          { pos: "動詞", meaning: "（時間が）かかる", example: "It takes ten minutes on foot.", translation: "徒歩で10分かかります。" },
+          { pos: "動詞", meaning: "（乗り物に）乗る", example: "I take the bus to school.", translation: "私はバスで学校に行く。" }
+        ]},
+        { word: "miss", phonetic: "/mɪs/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "乗り遅れる、逃す", example: "I missed the first train.", translation: "始発電車に乗り遅れた。" },
+          { pos: "動詞", meaning: "〜がいなくて寂しく思う", example: "I miss my old friends.", translation: "昔の友達が恋しい。" }
+        ]},
+        { word: "draw", phonetic: "/drɔː/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "（線・絵を）描く", example: "She can draw animals well.", translation: "彼女は動物を上手に描ける。" },
+          { pos: "動詞", meaning: "引く、引き寄せる", example: "Draw the curtains, please.", translation: "カーテンを引いてください。" }
+        ]},
+        { word: "grow", phonetic: "/ɡroʊ/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "成長する、〜になる", example: "He grew very tall.", translation: "彼はとても背が高くなった。" },
+          { pos: "動詞", meaning: "（植物を）育てる、栽培する", example: "We grow tomatoes in summer.", translation: "夏にトマトを育てている。" }
+        ]},
+        { word: "get", phonetic: "/ɡet/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "手に入れる、もらう", example: "I got a present yesterday.", translation: "昨日プレゼントをもらった。" },
+          { pos: "動詞", meaning: "到着する", example: "We got to the station early.", translation: "駅に早く着いた。" },
+          { pos: "動詞", meaning: "〜になる", example: "It is getting cold.", translation: "寒くなってきている。" }
+        ]},
+        { word: "keep", phonetic: "/kiːp/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "保つ、維持する", example: "Keep the door closed.", translation: "ドアを閉めたままにしなさい。" },
+          { pos: "動詞", meaning: "（ペットを）飼う", example: "She keeps two cats.", translation: "彼女は猫を2匹飼っている。" },
+          { pos: "動詞", meaning: "（約束を）守る", example: "Always keep your promise.", translation: "いつも約束を守りなさい。" }
+        ]},
+        { word: "make", phonetic: "/meɪk/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "作る", example: "She made a birthday cake.", translation: "彼女は誕生日ケーキを作った。" },
+          { pos: "動詞", meaning: "（〜を…に）する、させる", example: "The news made me happy.", translation: "その知らせで私はうれしくなった。" }
+        ]},
+        { word: "give", phonetic: "/ɡɪv/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "与える、あげる", example: "He gave me a book.", translation: "彼は私に本をくれた。" },
+          { pos: "動詞", meaning: "（スピーチ・演奏を）行う", example: "She gave a great speech.", translation: "彼女は素晴らしいスピーチをした。" }
+        ]},
+        { word: "put", phonetic: "/pʊt/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "置く", example: "Put the book on the desk.", translation: "本を机に置きなさい。" },
+          { pos: "動詞", meaning: "（衣服を）身につける（put on）", example: "Put on your coat.", translation: "コートを着なさい。" }
+        ]},
+        { word: "hold", phonetic: "/hoʊld/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "持つ、握る", example: "Please hold my bag.", translation: "私のかばんを持っていてください。" },
+          { pos: "動詞", meaning: "開催する", example: "We will hold a festival.", translation: "お祭りを開催します。" }
+        ]},
+        { word: "leave", phonetic: "/liːv/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "出発する、去る", example: "The train leaves at nine.", translation: "電車は9時に出発する。" },
+          { pos: "動詞", meaning: "置き忘れる、残す", example: "I left my book at home.", translation: "本を家に置き忘れた。" }
+        ]},
+        { word: "lose", phonetic: "/luːz/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "なくす、失う", example: "I lost my key yesterday.", translation: "昨日、鍵をなくした。" },
+          { pos: "動詞", meaning: "負ける", example: "Our team lost the game.", translation: "私たちのチームは試合に負けた。" }
+        ]},
+        { word: "meet", phonetic: "/miːt/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "会う", example: "I met him at the park.", translation: "公園で彼に会った。" },
+          { pos: "動詞", meaning: "（条件・期待を）満たす", example: "This meets all our needs.", translation: "これは私たちの希望をすべて満たす。" }
+        ]},
+        { word: "raise", phonetic: "/reɪz/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "（手・声・旗を）上げる", example: "Raise your hand, please.", translation: "手を挙げてください。" },
+          { pos: "動詞", meaning: "育てる、資金を集める", example: "They raised two dogs.", translation: "彼らは犬を2匹育てていた。" }
+        ]},
+        { word: "save", phonetic: "/seɪv/", category: "動のみ(多義)", meanings: [
+          { pos: "動詞", meaning: "救う、助ける", example: "He saved the little dog.", translation: "彼は小さな犬を助けた。" },
+          { pos: "動詞", meaning: "節約する、貯金する", example: "I am saving money.", translation: "お金を貯めている。" },
+          { pos: "動詞", meaning: "（データを）保存する", example: "Save your file often.", translation: "ファイルをこまめに保存しなさい。" }
+        ]},
+
+        // 7. 形のみ（多義）: 15語
+        { word: "bright", phonetic: "/braɪt/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "明るい", example: "This room is very bright.", translation: "この部屋はとても明るい。" },
+          { pos: "形容詞", meaning: "頭の良い、賢い", example: "She is a bright student.", translation: "彼女は賢い生徒だ。" }
+        ]},
+        { word: "hard", phonetic: "/hɑːrd/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "硬い", example: "This bread is very hard.", translation: "このパンはとても硬い。" },
+          { pos: "形容詞", meaning: "難しい", example: "The math test was hard.", translation: "数学のテストは難しかった。" },
+          { pos: "形容詞", meaning: "熱心な", example: "She is a hard worker.", translation: "彼女は熱心な働き者だ。" }
+        ]},
+        { word: "short", phonetic: "/ʃɔːrt/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "短い", example: "This is a short story.", translation: "これは短い物語だ。" },
+          { pos: "形容詞", meaning: "背が低い", example: "My brother is still short.", translation: "弟はまだ背が低い。" }
+        ]},
+        { word: "soft", phonetic: "/sɔːft/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "柔らかい", example: "This pillow is very soft.", translation: "この枕はとても柔らかい。" },
+          { pos: "形容詞", meaning: "（声・音が）静かな、優しい", example: "She spoke in a soft voice.", translation: "彼女は優しい声で話した。" }
+        ]},
+        { word: "strong", phonetic: "/strɔːŋ/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "強い、丈夫な", example: "He is very strong.", translation: "彼はとても力持ちだ。" },
+          { pos: "形容詞", meaning: "（味・匂いが）濃い", example: "This coffee is too strong.", translation: "このコーヒーは濃すぎる。" }
+        ]},
+        { word: "sharp", phonetic: "/ʃɑːrp/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "鋭い、とがった", example: "Watch out for the sharp knife.", translation: "鋭いナイフに気をつけて。" },
+          { pos: "形容詞", meaning: "急な（カーブ・坂）", example: "There is a sharp turn ahead.", translation: "この先に急カーブがある。" }
+        ]},
+        { word: "hot", phonetic: "/hɑːt/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "暑い、熱い", example: "It is very hot today.", translation: "今日はとても暑い。" },
+          { pos: "形容詞", meaning: "辛い（スパイスが効いた）", example: "This curry is very hot!", translation: "このカレーはとても辛い！" }
+        ]},
+        { word: "fair", phonetic: "/fer/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "公平な", example: "That is a fair rule.", translation: "それは公平なルールだ。" },
+          { pos: "形容詞", meaning: "（天気が）晴れた、（肌が）色白の", example: "We had fair weather today.", translation: "今日は良い天気だった。" }
+        ]},
+        { word: "fine", phonetic: "/faɪn/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "元気な、晴れた", example: "I am fine, thank you.", translation: "元気です、ありがとう。" },
+          { pos: "形容詞", meaning: "素晴らしい、細かい", example: "That is a fine painting.", translation: "それは素晴らしい絵だ。" }
+        ]},
+        { word: "full", phonetic: "/fʊl/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "いっぱいの", example: "The cup is full of milk.", translation: "コップは牛乳でいっぱいだ。" },
+          { pos: "形容詞", meaning: "満腹の", example: "I am full now. Thank you.", translation: "もうお腹いっぱいです。ありがとう。" }
+        ]},
+        { word: "green", phonetic: "/ɡriːn/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "緑色の", example: "She wears a green sweater.", translation: "彼女は緑色のセーターを着ている。" },
+          { pos: "形容詞", meaning: "環境に優しい、未熟な", example: "We need green energy.", translation: "環境に優しいエネルギーが必要だ。" }
+        ]},
+        { word: "heavy", phonetic: "/ˈhev.i/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "重い", example: "This box is too heavy.", translation: "この箱は重すぎる。" },
+          { pos: "形容詞", meaning: "（雨・雪が）激しい", example: "We had heavy rain last night.", translation: "昨夜は大雨が降った。" }
+        ]},
+        { word: "high", phonetic: "/haɪ/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "（高さ・温度が）高い", example: "Mt. Fuji is very high.", translation: "富士山はとても高い。" },
+          { pos: "形容詞", meaning: "（評価・地位・音が）高い", example: "She got a high score.", translation: "彼女は高い点数を取った。" }
+        ]},
+        { word: "late", phonetic: "/leɪt/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "遅れた、遅刻した", example: "I was late for school.", translation: "学校に遅刻した。" },
+          { pos: "形容詞", meaning: "（時間帯が）遅い", example: "Don't stay up late at night.", translation: "夜遅くまで起きていてはいけない。" }
+        ]},
+        { word: "poor", phonetic: "/pʊr/", category: "形のみ(多義)", meanings: [
+          { pos: "形容詞", meaning: "貧しい", example: "They helped poor families.", translation: "彼らは貧しい家族を助けた。" },
+          { pos: "形容詞", meaning: "かわいそうな", example: "Poor dog! It looks cold.", translation: "かわいそうな犬！寒そうだ。" },
+          { pos: "形容詞", meaning: "苦手な、乏しい", example: "I am poor at cooking.", translation: "私は料理が苦手だ。" }
+        ]}
+      ];
+
+      const STORAGE_KEY = "jh3_word_roulette_130_mastered_v1";
+      const MAX_HISTORY = 10;
+
+      const SLICE_COLORS = [
+        "#1d4ed8", "#0f766e", "#b45309", "#6d28d9",
+        "#be123c", "#0369a1", "#15803d", "#a16207",
+        "#7e22ce", "#c2410c", "#0e7490", "#4338ca",
+        "#2563eb", "#0d9488", "#d97706", "#9333ea"
+      ];
+
+      const PATTERN_META = {
+        all:            { label: "すべて",       badge: "",                  cls: "" },
+        "3品詞":        { label: "3品詞",        badge: "3品詞（名・形・動）", cls: "pat-3pos" },
+        "名+動":        { label: "名＋動",       badge: "2品詞（名・動）",    cls: "pat-nv" },
+        "形+動":        { label: "形＋動",       badge: "2品詞（形・動）",    cls: "pat-av" },
+        "名+形":        { label: "名＋形",       badge: "2品詞（名・形）",    cls: "pat-na" },
+        "名のみ(多義)": { label: "名のみ(多義)", badge: "名のみ（多義）",     cls: "pat-n-poly" },
+        "動のみ(多義)": { label: "動のみ(多義)", badge: "動のみ（多義）",     cls: "pat-v-poly" },
+        "形のみ(多義)": { label: "形のみ(多義)", badge: "形のみ（多義）",     cls: "pat-a-poly" }
+      };
+
+      // DOM
+      const progressValue = document.getElementById("progressValue");
+      const progressFill = document.getElementById("progressFill");
+      const tabRoulette = document.getElementById("tabRoulette");
+      const tabList = document.getElementById("tabList");
+      const viewRoulette = document.getElementById("viewRoulette");
+      const viewList = document.getElementById("viewList");
+      const patternChips = document.getElementById("patternChips");
+      const wheelCanvas = document.getElementById("wheelCanvas");
+      const ctx = wheelCanvas.getContext("2d");
+      const liveWord = document.getElementById("liveWord");
+      const boardStatus = document.getElementById("boardStatus");
+      const onlyUnmasteredCheck = document.getElementById("onlyUnmasteredCheck");
+      const spinBtn = document.getElementById("spinBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const unmasteredBoardBtn = document.getElementById("unmasteredBoardBtn");
+      const speakBtn = document.getElementById("speakBtn");
+      const errorBar = document.getElementById("errorBar");
+      const quizToggle = document.getElementById("quizToggle");
+      const masterToggleBtn = document.getElementById("masterToggleBtn");
+      const resultBody = document.getElementById("resultBody");
+      const historyCount = document.getElementById("historyCount");
+      const historyTags = document.getElementById("historyTags");
+      const searchInput = document.getElementById("searchInput");
+      const listPatternSelect = document.getElementById("listPatternSelect");
+      const listMasterSelect = document.getElementById("listMasterSelect");
+      const setUnmasteredBtn = document.getElementById("setUnmasteredBtn");
+      const listCountText = document.getElementById("listCountText");
+      const wordGrid = document.getElementById("wordGrid");
+      const toastEl = document.getElementById("toast");
+
+      // State
+      let masteredSet = loadMastered();
+      let currentPattern = "all";
+      let boardWords = [];
+      let currentAngle = 0;
+      let spinning = false;
+      let currentWord = null;
+      const history = [];
+      let toastTimer = null;
+
+      function loadMastered() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return new Set();
+          const parsed = JSON.parse(raw);
+          return new Set(Array.isArray(parsed) ? parsed : []);
+        } catch (_err) {
+          return new Set();
+        }
+      }
+
+      function saveMastered() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...masteredSet]));
+        } catch (_err) {
+          // ignore storage errors
+        }
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function updateProgress() {
+        const done = masteredSet.size;
+        const total = WORDS.length;
+        const pct = Math.round((done / total) * 100);
+        progressValue.textContent = `${done} / ${total} 語 (${pct}%)`;
+        progressFill.style.width = `${pct}%`;
+      }
+
+      function countByPattern(pat) {
+        if (pat === "all") return WORDS.length;
+        return WORDS.filter((w) => w.category === pat).length;
+      }
+
+      function renderPatternChips() {
+        const keys = ["all", "3品詞", "名+動", "形+動", "名+形", "名のみ(多義)", "動のみ(多義)", "形のみ(多義)"];
+        patternChips.innerHTML = "";
+        keys.forEach((key) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (currentPattern === key ? " active" : "");
+          btn.textContent = `${PATTERN_META[key].label} (${countByPattern(key)})`;
+          btn.addEventListener("click", () => {
+            if (spinning) return;
+            currentPattern = key;
+            renderPatternChips();
+            buildBoard();
+          });
+          patternChips.appendChild(btn);
+        });
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getFilteredPool() {
+        let pool = currentPattern === "all"
+          ? WORDS
+          : WORDS.filter((w) => w.category === currentPattern);
+        if (onlyUnmasteredCheck.checked) {
+          pool = pool.filter((w) => !masteredSet.has(w.word));
+        }
+        return pool;
+      }
+
+      function buildBoard() {
+        errorBar.textContent = "";
+        let pool = getFilteredPool();
+        if (pool.length === 0) {
+          if (onlyUnmasteredCheck.checked) {
+            errorBar.textContent = "この条件の未習得単語はありません。全単語から表示します。";
+            onlyUnmasteredCheck.checked = false;
+            pool = currentPattern === "all"
+              ? WORDS
+              : WORDS.filter((w) => w.category === currentPattern);
+          } else {
+            pool = WORDS;
+          }
+        }
+        boardWords = shuffleArray(pool);
+        boardStatus.textContent = `盤面: ${boardWords.length} / ${WORDS.length} 語（全語表示）`;
+        drawWheel(currentAngle);
+        if (boardWords.length > 0) {
+          liveWord.textContent = boardWords[getSelectedIndex(currentAngle)].word;
+        } else {
+          liveWord.textContent = "—";
+        }
+      }
+
+      function drawWheel(angle) {
+        const size = wheelCanvas.width;
+        const cx = size / 2;
+        const cy = size / 2;
+        const radius = cx - 10;
+        const count = boardWords.length;
+        ctx.clearRect(0, 0, size, size);
+        if (count === 0) return;
+
+        let fontSize = 22;
+        let lineWidth = 2;
+        let textOffset = 22;
+        if (count >= 100) {
+          fontSize = 10.5;
+          lineWidth = 0.8;
+          textOffset = 12;
+        } else if (count >= 60) {
+          fontSize = 13;
+          lineWidth = 1.2;
+          textOffset = 15;
+        } else if (count >= 30) {
+          fontSize = 16;
+          lineWidth = 1.6;
+          textOffset = 18;
+        } else if (count >= 15) {
+          fontSize = 19;
+          lineWidth = 2;
+          textOffset = 20;
+        }
+
+        const slice = (Math.PI * 2) / count;
+        boardWords.forEach((item, i) => {
+          const start = angle + i * slice;
+          const end = start + slice;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, start, end);
+          ctx.closePath();
+          ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + slice / 2);
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif`;
+          ctx.fillText(item.word, radius - textOffset, 0);
+          ctx.restore();
+        });
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, count >= 80 ? 46 : 38, 0, Math.PI * 2);
+        ctx.fillStyle = "#0f172a";
+        ctx.fill();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "800 18px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${count}語`, cx, cy);
+      }
+
+      function getSelectedIndex(angle) {
+        const count = boardWords.length;
+        const slice = (Math.PI * 2) / count;
+        const pointerAngle = -Math.PI / 2;
+        let norm = (pointerAngle - angle) % (Math.PI * 2);
+        if (norm < 0) norm += Math.PI * 2;
+        return Math.floor(norm / slice) % count;
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function spinWheel() {
+        if (spinning || boardWords.length === 0) return;
+        errorBar.textContent = "";
+        spinning = true;
+        spinBtn.disabled = true;
+        shuffleBtn.disabled = true;
+        unmasteredBoardBtn.disabled = true;
+
+        const targetIndex = Math.floor(Math.random() * boardWords.length);
+        const slice = (Math.PI * 2) / boardWords.length;
+        const pointerAngle = -Math.PI / 2;
+        const offset = (0.2 + Math.random() * 0.6) * slice;
+        const desiredMod = (pointerAngle - (targetIndex * slice + offset)) % (Math.PI * 2);
+        const currentMod = currentAngle % (Math.PI * 2);
+        let delta = desiredMod - currentMod;
+        if (delta < 0) delta += Math.PI * 2;
+
+        const extraSpins = (6 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+        const startAngle = currentAngle;
+        const totalDelta = extraSpins + delta;
+        const duration = 4500;
+        const startTime = performance.now();
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / duration, 1);
+          currentAngle = startAngle + totalDelta * easeOutCubic(t);
+          drawWheel(currentAngle);
+
+          const activeWord = boardWords[getSelectedIndex(currentAngle)];
+          if (activeWord) {
+            liveWord.textContent = activeWord.word;
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            spinning = false;
+            spinBtn.disabled = false;
+            shuffleBtn.disabled = false;
+            unmasteredBoardBtn.disabled = false;
+            if (activeWord) {
+              renderWord(activeWord);
+              addHistory(activeWord);
+            }
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function updateMasterButton() {
+        if (!currentWord) {
+          masterToggleBtn.disabled = true;
+          masterToggleBtn.textContent = "☆ 覚えた！";
+          masterToggleBtn.className = "btn btn-outline btn-sm";
+          return;
+        }
+        masterToggleBtn.disabled = false;
+        const done = masteredSet.has(currentWord.word);
+        masterToggleBtn.textContent = done ? "★ 習得済み" : "☆ 覚えた！";
+        masterToggleBtn.className = done
+          ? "btn btn-mastered btn-sm"
+          : "btn btn-outline btn-sm";
+      }
+
+      function posClasses(pos) {
+        if (pos === "名詞") return { box: "pos-noun", tag: "noun" };
+        if (pos === "形容詞") return { box: "pos-adj", tag: "adj" };
+        return { box: "pos-verb", tag: "verb" };
+      }
+
+      function renderWord(item) {
+        currentWord = item;
+        speakBtn.disabled = false;
+        updateMasterButton();
+
+        const isQuiz = quizToggle.checked;
+        const blurCls = isQuiz ? "blurred" : "";
+        const meta = PATTERN_META[item.category] || PATTERN_META["名+動"];
+
+        const meaningsHtml = item.meanings.map((m) => {
+          const pc = posClasses(m.pos);
+          return `
+            <div class="meaning-box ${pc.box}">
+              <div class="meaning-top">
+                <div class="meaning-left">
+                  <span class="pos-tag ${pc.tag}">${escapeHtml(m.pos)}</span>
+                  <span class="meaning-text secret ${blurCls}" title="クリックで表示/非表示">${escapeHtml(m.meaning)}</span>
+                </div>
+                <button type="button" class="speak-ex-btn" data-text="${escapeHtml(m.example)}">🔊 例文</button>
+              </div>
+              <div class="example-en">${escapeHtml(m.example)}</div>
+              <div class="example-ja secret ${blurCls}" title="クリックで表示/非表示">${escapeHtml(m.translation)}</div>
+            </div>
+          `;
+        }).join("");
+
+        resultBody.innerHTML = `
+          <div class="word-card">
+            <div class="word-head">
+              <div class="word-title-row">
+                <div class="word-title">${escapeHtml(item.word)}</div>
+                <span class="pattern-badge ${meta.cls}">${escapeHtml(meta.badge)}</span>
+              </div>
+              <div class="phonetic">${escapeHtml(item.phonetic)}</div>
+            </div>
+            ${isQuiz ? '<div class="quiz-hint">💡 暗記テスト中：ぼかされた意味・日本語訳をクリックすると個別に表示されます。</div>' : ""}
+            <div class="meanings-list">${meaningsHtml}</div>
+          </div>
+        `;
+
+        resultBody.querySelectorAll(".secret").forEach((el) => {
+          el.addEventListener("click", () => {
+            if (quizToggle.checked) el.classList.toggle("revealed");
+          });
+        });
+
+        resultBody.querySelectorAll(".speak-ex-btn").forEach((btn) => {
+          btn.addEventListener("click", () => speakText(btn.dataset.text));
+        });
+      }
+
+      function addHistory(item) {
+        const idx = history.findIndex((w) => w.word === item.word);
+        if (idx !== -1) history.splice(idx, 1);
+        history.unshift(item);
+        if (history.length > MAX_HISTORY) history.pop();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        historyCount.textContent = `${history.length} / ${MAX_HISTORY}`;
+        if (history.length === 0) {
+          historyTags.innerHTML = '<span style="font-size:0.78rem;color:#64748b;">まだ履歴はありません</span>';
+          return;
+        }
+        historyTags.innerHTML = "";
+        history.forEach((w) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isDone = masteredSet.has(w.word);
+          btn.className = "history-tag" + (isDone ? " mastered" : "");
+          btn.textContent = isDone ? `★ ${w.word}` : w.word;
+          btn.addEventListener("click", () => renderWord(w));
+          historyTags.appendChild(btn);
+        });
+      }
+
+      function speakText(text) {
+        errorBar.textContent = "";
+        if (!text) return;
+        try {
+          if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+            errorBar.textContent = "お使いのブラウザは音声読み上げ（Web Speech API）に対応していません。";
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-US";
+          utter.rate = 0.9;
+          window.speechSynthesis.speak(utter);
+        } catch (_err) {
+          errorBar.textContent = "音声の再生中にエラーが発生しました。";
+        }
+      }
+
+      function toggleMastered(wordStr) {
+        if (masteredSet.has(wordStr)) {
+          masteredSet.delete(wordStr);
+        } else {
+          masteredSet.add(wordStr);
+        }
+        saveMastered();
+        updateProgress();
+        updateMasterButton();
+        renderHistory();
+        renderWordList();
+      }
+
+      function renderWordList() {
+        const query = searchInput.value.trim().toLowerCase();
+        const pat = listPatternSelect.value;
+        const status = listMasterSelect.value;
+
+        const filtered = WORDS.filter((item) => {
+          if (pat !== "all" && item.category !== pat) return false;
+          const isDone = masteredSet.has(item.word);
+          if (status === "mastered" && !isDone) return false;
+          if (status === "unmastered" && isDone) return false;
+          if (!query) return true;
+          if (item.word.toLowerCase().includes(query)) return true;
+          if (item.category.toLowerCase().includes(query)) return true;
+          return item.meanings.some(
+            (m) =>
+              m.pos.toLowerCase().includes(query) ||
+              m.meaning.toLowerCase().includes(query) ||
+              m.translation.toLowerCase().includes(query)
+          );
+        });
+
+        listCountText.textContent = `表示件数: ${filtered.length} / ${WORDS.length} 語`;
+
+        if (filtered.length === 0) {
+          wordGrid.innerHTML = '<div class="no-results">条件に一致する単語が見つかりませんでした。</div>';
+          return;
+        }
+
+        wordGrid.innerHTML = filtered.map((item) => {
+          const isDone = masteredSet.has(item.word);
+          const meta = PATTERN_META[item.category] || PATTERN_META["名+動"];
+          const rows = item.meanings.map((m) => {
+            const pc = posClasses(m.pos);
+            return `
+              <div class="list-meaning-row">
+                <span class="pos-tag ${pc.tag}">${escapeHtml(m.pos)}</span>
+                <span>${escapeHtml(m.meaning)}</span>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <article class="list-card" data-word="${escapeHtml(item.word)}">
+              <div class="list-card-head">
+                <div>
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                    <span class="list-card-word">${escapeHtml(item.word)}</span>
+                    <span class="pattern-badge ${meta.cls}">${escapeHtml(meta.badge)}</span>
+                  </div>
+                  <div class="list-card-phonetic">${escapeHtml(item.phonetic)}</div>
+                </div>
+                <div class="list-card-actions">
+                  <button type="button" class="btn btn-outline btn-sm list-speak-btn" data-word="${escapeHtml(item.word)}" title="発音を聞く">🔊</button>
+                  <button type="button" class="btn btn-sm list-master-btn ${isDone ? "btn-mastered" : "btn-outline"}" data-word="${escapeHtml(item.word)}">
+                    ${isDone ? "★ 済" : "☆"}
+                  </button>
+                </div>
+              </div>
+              <div class="list-meanings">${rows}</div>
+            </article>
+          `;
+        }).join("");
+
+        wordGrid.querySelectorAll(".list-card").forEach((card) => {
+          card.addEventListener("click", (e) => {
+            if (e.target.closest("button")) return;
+            const target = WORDS.find((w) => w.word === card.dataset.word);
+            if (!target) return;
+            renderWord(target);
+            addHistory(target);
+            switchTab("roulette");
+            showToast(`「${target.word}」を表示しました`);
+          });
+        });
+
+        wordGrid.querySelectorAll(".list-speak-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            speakText(btn.dataset.word);
+          });
+        });
+
+        wordGrid.querySelectorAll(".list-master-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleMastered(btn.dataset.word);
+          });
+        });
+      }
+
+      function switchTab(mode) {
+        if (mode === "roulette") {
+          viewRoulette.classList.remove("hidden");
+          viewList.classList.add("hidden");
+          tabRoulette.classList.add("active");
+          tabList.classList.remove("active");
+        } else {
+          viewRoulette.classList.add("hidden");
+          viewList.classList.remove("hidden");
+          tabList.classList.add("active");
+          tabRoulette.classList.remove("active");
+          renderWordList();
+        }
+      }
+
+      // Events
+      tabRoulette.addEventListener("click", () => switchTab("roulette"));
+      tabList.addEventListener("click", () => switchTab("list"));
+      spinBtn.addEventListener("click", spinWheel);
+      shuffleBtn.addEventListener("click", () => {
+        if (!spinning) buildBoard();
+      });
+      unmasteredBoardBtn.addEventListener("click", () => {
+        if (spinning) return;
+        const unmastered = WORDS.filter((w) => !masteredSet.has(w.word));
+        if (unmastered.length === 0) {
+          showToast("全130語を習得済みです！");
+          return;
+        }
+        onlyUnmasteredCheck.checked = true;
+        buildBoard();
+        showToast(`未習得 ${unmastered.length} 語を盤面にセットしました`);
+      });
+      speakBtn.addEventListener("click", () => currentWord && speakText(currentWord.word));
+      masterToggleBtn.addEventListener("click", () => currentWord && toggleMastered(currentWord.word));
+      quizToggle.addEventListener("change", () => currentWord && renderWord(currentWord));
+      onlyUnmasteredCheck.addEventListener("change", buildBoard);
+      searchInput.addEventListener("input", renderWordList);
+      listPatternSelect.addEventListener("change", renderWordList);
+      listMasterSelect.addEventListener("change", renderWordList);
+
+      setUnmasteredBtn.addEventListener("click", () => {
+        const unmastered = WORDS.filter((w) => !masteredSet.has(w.word));
+        if (unmastered.length === 0) {
+          showToast("全130語を習得済みです！");
+          return;
+        }
+        currentPattern = "all";
+        onlyUnmasteredCheck.checked = true;
+        renderPatternChips();
+        buildBoard();
+        switchTab("roulette");
+        showToast(`未習得 ${unmastered.length} 語を盤面にセットしました`);
+      });
+
+      // Init
+      updateProgress();
+      renderPatternChips();
+      buildBoard();
+      renderWordList();
+    })();
+  </script>
+</body>
+</html>
